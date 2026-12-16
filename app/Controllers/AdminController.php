@@ -194,10 +194,15 @@ class AdminController extends Controller
 
         $userModel = new User();
         $accounts = $userModel->allAccounts();
+        $resetRequests = $userModel->getPasswordResetRequests();
+        $issuedResetInfo = $_SESSION['issued_reset_info'] ?? null;
+        unset($_SESSION['issued_reset_info']);
 
         $this->render('admin/accounts', [
-            'pageTitle' => 'Kelola Akun Pengguna',
-            'accounts'  => $accounts,
+            'pageTitle'       => 'Kelola Akun Pengguna',
+            'accounts'        => $accounts,
+            'resetRequests'   => $resetRequests,
+            'issuedResetInfo' => $issuedResetInfo,
         ]);
     }
 
@@ -284,6 +289,88 @@ class AdminController extends Controller
 
         $statusLabel = $nextStatus === 1 ? 'diaktifkan kembali' : 'dinonaktifkan';
         Session::flash('success', 'Akun "' . $targetUser['nama_lengkap'] . '" berhasil ' . $statusLabel . '.');
+        $this->redirect('admin/akun');
+    }
+
+    public function issueResetCode(array $params): void
+    {
+        $admin = $this->requireRole(['admin_rt']);
+        $requestId = (int) ($params['id'] ?? 0);
+        $this->requirePostAndCsrf('admin/akun');
+
+        if ($requestId <= 0) {
+            $this->notFound('Permintaan reset tidak ditemukan.');
+        }
+
+        $userModel = new User();
+        $req = $userModel->findResetRequestById($requestId);
+        if ($req === null) {
+            $this->notFound('Permintaan reset tidak ditemukan.');
+        }
+
+        if ((int) $req['status_aktif'] !== 1) {
+            Session::flash('error', 'Akun pemohon berstatus nonaktif. Aktifkan akun terlebih dahulu sebelum menerbitkan kode reset.');
+            $this->redirect('admin/akun');
+        }
+
+        $code = $userModel->issueResetCode($requestId, $admin);
+        $_SESSION['issued_reset_info'] = [
+            'nama_lengkap'  => $req['nama_lengkap'],
+            'nomor_telepon' => $req['nomor_telepon'],
+            'kode'          => $code,
+        ];
+
+        Session::flash('success', 'Kode reset kata sandi berhasil diterbitkan untuk ' . $req['nama_lengkap'] . '.');
+        $this->redirect('admin/akun');
+    }
+
+    public function rejectResetRequest(array $params): void
+    {
+        $admin = $this->requireRole(['admin_rt']);
+        $requestId = (int) ($params['id'] ?? 0);
+        $this->requirePostAndCsrf('admin/akun');
+
+        if ($requestId <= 0) {
+            $this->notFound('Permintaan reset tidak ditemukan.');
+        }
+
+        $userModel = new User();
+        $req = $userModel->findResetRequestById($requestId);
+        if ($req === null) {
+            $this->notFound('Permintaan reset tidak ditemukan.');
+        }
+
+        $userModel->rejectResetRequest($requestId, $admin);
+        Session::flash('info', 'Permintaan reset kata sandi untuk ' . $req['nama_lengkap'] . ' telah ditandai ditolak.');
+        $this->redirect('admin/akun');
+    }
+
+    public function resetUserPassword(array $params): void
+    {
+        $admin = $this->requireRole(['admin_rt']);
+        $targetId = (int) ($params['id'] ?? 0);
+        $this->requirePostAndCsrf('admin/akun');
+
+        if ($targetId <= 0) {
+            $this->notFound('Akun tidak ditemukan.');
+        }
+
+        $userModel = new User();
+        $targetUser = $userModel->findById($targetId);
+        if ($targetUser === null) {
+            $this->notFound('Akun tidak ditemukan.');
+        }
+
+        $newPassword = (string) ($_POST['kata_sandi_sementara'] ?? '');
+        if (strlen($newPassword) < 6 || strlen($newPassword) > 72) {
+            Session::flash('error', 'Kata sandi baru minimal 6 karakter.');
+            $this->redirect('admin/akun');
+        }
+
+        $userModel->updatePassword($targetId, $newPassword);
+        $userModel->markUserResetRequestsDone($targetId, $admin);
+
+        Session::flash('success', 'Kata sandi untuk akun "' . $targetUser['nama_lengkap'] . '" berhasil diperbarui.');
         $this->redirect('admin/akun');
     }
 

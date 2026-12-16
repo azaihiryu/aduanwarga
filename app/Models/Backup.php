@@ -16,6 +16,7 @@ class Backup extends Model
             'tindak_lanjut_aduan',
             'penerusan_aduan',
             'respons_penerima',
+            'permintaan_reset_sandi',
         ];
 
         $out = [];
@@ -66,8 +67,9 @@ class Backup extends Model
             'aduan'                => 'Data Aduan',
             'riwayat_status_aduan' => 'Riwayat Status',
             'tindak_lanjut_aduan'  => 'Catatan Tindak Lanjut',
-            'penerusan_aduan'      => 'Catatan Penerusan',
-            'respons_penerima'     => 'Respons Pihak Penerima',
+            'penerusan_aduan'        => 'Catatan Penerusan',
+            'respons_penerima'       => 'Respons Pihak Penerima',
+            'permintaan_reset_sandi' => 'Permintaan Reset Sandi',
         ];
 
         $summary = [];

@@ -36,6 +36,10 @@ $router->add('GET',  'masuk',               'AuthController', 'showLogin');
 $router->add('POST', 'masuk',               'AuthController', 'login');
 $router->add('GET',  'daftar',              'AuthController', 'showRegister');
 $router->add('POST', 'daftar',              'AuthController', 'register');
+$router->add('GET',  'lupa-kata-sandi',     'AuthController', 'showForgotPassword');
+$router->add('POST', 'lupa-kata-sandi',     'AuthController', 'requestPasswordReset');
+$router->add('GET',  'reset-kata-sandi',    'AuthController', 'showResetPassword');
+$router->add('POST', 'reset-kata-sandi',    'AuthController', 'resetPassword');
 $router->add('POST', 'keluar',              'AuthController', 'logout');
 
 // Warga / Pelapor (FR-01 s.d. FR-04)
@@ -51,9 +55,12 @@ $router->add('GET',  'admin/aduan/{id}',         'AdminController', 'detail');
 $router->add('POST', 'admin/aduan/{id}/status',  'AdminController', 'updateStatus');
 $router->add('POST', 'admin/aduan/{id}/tindak',  'AdminController', 'addFollowUp');
 $router->add('POST', 'admin/aduan/{id}/teruskan','AdminController', 'forward');
-$router->add('GET',  'admin/akun',               'AdminController', 'accounts');
-$router->add('POST', 'admin/akun/tambah',        'AdminController', 'storeAccount');
-$router->add('POST', 'admin/akun/{id}/status',   'AdminController', 'toggleAccountStatus');
+$router->add('GET',  'admin/akun',                  'AdminController', 'accounts');
+$router->add('POST', 'admin/akun/tambah',           'AdminController', 'storeAccount');
+$router->add('POST', 'admin/akun/{id}/status',      'AdminController', 'toggleAccountStatus');
+$router->add('POST', 'admin/akun/{id}/sandi',       'AdminController', 'resetUserPassword');
+$router->add('POST', 'admin/akun/reset-kode/{id}',  'AdminController', 'issueResetCode');
+$router->add('POST', 'admin/akun/reset-tolak/{id}', 'AdminController', 'rejectResetRequest');
 $router->add('GET',  'admin/cadangan',           'AdminController', 'backupPage');
 $router->add('POST', 'admin/cadangan/unduh',     'AdminController', 'downloadBackup');
 

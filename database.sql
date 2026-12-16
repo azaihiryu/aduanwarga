@@ -12,6 +12,7 @@ USE `aduan_warga`;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS `permintaan_reset_sandi`;
 DROP TABLE IF EXISTS `respons_penerima`;
 DROP TABLE IF EXISTS `penerusan_aduan`;
 DROP TABLE IF EXISTS `tindak_lanjut_aduan`;
@@ -142,6 +143,29 @@ CREATE TABLE `respons_penerima` (
   CONSTRAINT `fk_respons_penerima`
     FOREIGN KEY (`penerima_id`) REFERENCES `pengguna` (`id`)
     ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `permintaan_reset_sandi` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `pengguna_id` INT UNSIGNED NOT NULL,
+  `nomor_telepon` VARCHAR(20) NOT NULL,
+  `catatan_pemohon` VARCHAR(255) NULL DEFAULT NULL,
+  `kode_reset_hash` VARCHAR(255) NULL DEFAULT NULL,
+  `status` ENUM('Menunggu', 'Kode Diterbitkan', 'Selesai', 'Ditolak') NOT NULL DEFAULT 'Menunggu',
+  `diproses_oleh_id` INT UNSIGNED NULL DEFAULT NULL,
+  `diproses_oleh_nama` VARCHAR(120) NULL DEFAULT NULL,
+  `kedaluwarsa_pada` DATETIME NULL DEFAULT NULL,
+  `dibuat_pada` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `diperbarui_pada` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_reset_pengguna_status` (`pengguna_id`, `status`),
+  KEY `idx_reset_telepon` (`nomor_telepon`),
+  CONSTRAINT `fk_reset_pengguna`
+    FOREIGN KEY (`pengguna_id`) REFERENCES `pengguna` (`id`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_reset_admin`
+    FOREIGN KEY (`diproses_oleh_id`) REFERENCES `pengguna` (`id`)
+    ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Akun bawaan untuk pengujian setiap peran pada perangkat lain.

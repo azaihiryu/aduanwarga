@@ -27,7 +27,10 @@
             </div>
 
             <div class="form-group <?= isset($errors['kata_sandi']) ? 'has-error' : '' ?>">
-                <label for="kata_sandi">Kata Sandi</label>
+                <div class="label-row">
+                    <label for="kata_sandi">Kata Sandi</label>
+                    <a href="<?= e(app_url('lupa-kata-sandi')) ?>" class="forgot-link">Lupa kata sandi?</a>
+                </div>
                 <input
                     type="password"
                     id="kata_sandi"
@@ -46,6 +49,7 @@
 
         <div class="auth-footer">
             <p>Belum memiliki akun warga? <a href="<?= e(app_url('daftar')) ?>">Daftar Akun Warga</a></p>
+            <p class="auth-sublink">Sudah menerima kode reset dari Admin RT? <a href="<?= e(app_url('reset-kata-sandi')) ?>">Atur Ulang Kata Sandi</a></p>
         </div>
     </div>
 </section>
